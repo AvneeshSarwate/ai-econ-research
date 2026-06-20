@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI &amp; Automation in Historical Perspective — Survey &amp; Source Atlas</title>
+<style>
+  :root{
+    --ink:#16191E; --ink-soft:#4A4E57; --ink-faint:#7C7E82;
+    --paper:#E6E3D9; --panel:#EFEDE5; --panel-2:#F4F2EC;
+    --line:#CBC7BA; --line-soft:#D8D4C8;
+    --patina:#266A5E; --patina-deep:#1B4A42; --patina-wash:#D9E4DF;
+    --copper:#9C5A33;
+    --shadow: 0 1px 0 rgba(22,25,30,.04), 0 18px 40px -28px rgba(22,25,30,.45);
+    --font-display:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",sans-serif;
+    --font-body:"Iowan Old Style","Charter","Palatino","Palatino Linotype",Georgia,serif;
+    --font-mono:"SF Mono",ui-monospace,"Menlo","Cascadia Code",monospace;
+    --maxread: 72ch;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--font-body); font-size:18px; line-height:1.6;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  a{color:var(--patina); text-decoration:none}
+  a:hover{text-decoration:underline}
+  ::selection{background:var(--patina); color:var(--panel-2)}
+  :focus-visible{outline:2px solid var(--patina); outline-offset:2px; border-radius:2px}
+
+  /* ---------- header ---------- */
+  .top{
+    position:sticky; top:0; z-index:40; background:rgba(230,227,217,.86);
+    backdrop-filter:saturate(1.2) blur(8px); border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:1240px; margin:0 auto; padding:.7rem 1.4rem;
+    display:flex; align-items:center; gap:1rem}
+  .brand{display:flex; align-items:center; gap:.7rem; min-width:0}
+  .mark{width:26px; height:18px; flex:0 0 auto}
+  .mark line{stroke:var(--patina); stroke-width:1.3}
+  .mark circle{fill:var(--copper)}
+  .brand b{font-family:var(--font-display); font-weight:800; font-size:.82rem;
+    letter-spacing:.12em; text-transform:uppercase; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis}
+  .brand span{font-family:var(--font-mono); font-size:.66rem; color:var(--ink-faint);
+    letter-spacing:.04em; white-space:nowrap}
+  .nav{margin-left:auto; display:flex; gap:.3rem; background:var(--panel);
+    border:1px solid var(--line); border-radius:999px; padding:3px}
+  .nav button{font-family:var(--font-mono); font-size:.72rem; letter-spacing:.06em;
+    text-transform:uppercase; border:0; background:transparent; color:var(--ink-soft);
+    padding:.42rem .85rem; border-radius:999px; cursor:pointer; transition:.18s}
+  .nav button[aria-pressed="true"]{background:var(--ink); color:var(--panel-2)}
+  .nav button:hover:not([aria-pressed="true"]){color:var(--ink)}
+
+  .view{display:none}
+  .view.active{display:block; animation:fade .4s ease both}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+
+  /* ---------- syllabus / reading ---------- */
+  .doc{max-width:var(--maxread); margin:0 auto; padding:2.5rem 1.4rem 6rem}
+  .doc-hero{margin:2rem 0 1rem; padding-bottom:1.6rem; border-bottom:2px solid var(--ink)}
+  .cascade{display:flex; flex-direction:column; gap:5px; margin-bottom:1.6rem; width:160px}
+  .cascade span{height:2px; background:var(--patina); border-radius:2px;
+    width:calc(8px + var(--i) * 24px); opacity:calc(.35 + var(--i)*.1);
+    transform-origin:left; animation:grow .7s cubic-bezier(.2,.7,.2,1) both;
+    animation-delay:calc(var(--i) * 55ms)}
+  .cascade span:first-child{background:var(--copper)}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .doc-title{font-family:var(--font-display); font-weight:800; letter-spacing:-.01em;
+    font-size:clamp(2rem,5vw,3.1rem); line-height:1.04; margin:0}
+  .doc-subtitle{font-style:italic; color:var(--ink-soft); font-size:1.18rem;
+    margin:.9rem 0 0; max-width:60ch}
+  .doc-meta{font-family:var(--font-mono); font-size:.72rem; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-faint); margin:1rem 0 0}
+
+  .doc-h2{font-family:var(--font-display); font-weight:800; text-transform:uppercase;
+    letter-spacing:.02em; font-size:1.55rem; line-height:1.12; margin:3.2rem 0 .2rem;
+    padding-top:1.4rem; border-top:1px solid var(--line)}
+  .doc-h3{font-family:var(--font-display); font-weight:700; font-size:1.12rem;
+    letter-spacing:.01em; margin:2rem 0 .4rem; color:var(--patina-deep)}
+  .doc-p{margin:1rem 0}
+  .doc-coda{font-style:italic; color:var(--ink-soft); border-left:3px solid var(--copper);
+    padding-left:1.1rem; margin-top:2rem}
+  .rule{border:0; border-top:1px solid var(--line); margin:2.4rem 0}
+  .doc-list{margin:1rem 0; padding-left:0; list-style:none}
+  .doc-list li{position:relative; padding-left:1.4rem; margin:.7rem 0}
+  .doc-list li::before{content:""; position:absolute; left:.2rem; top:.62em;
+    width:6px; height:6px; background:var(--patina); border-radius:50%}
+  .doc-list.ol{counter-reset:n}
+  .doc-list.ol li::before{content:counter(n); counter-increment:n; background:none;
+    color:var(--copper); font-family:var(--font-mono); font-weight:700; font-size:.8rem;
+    top:.15em; left:0; width:auto; height:auto}
+  .tag-inline{font-family:var(--font-mono); font-size:.62rem; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--ink-soft); background:var(--panel);
+    border:1px solid var(--line); border-radius:4px; padding:.06em .4em; margin:0 .12em;
+    white-space:nowrap; vertical-align:.08em}
+  .src-chips{display:inline; }
+  .src-chip{display:inline-block; font-family:var(--font-mono); font-size:.62rem;
+    letter-spacing:.03em; color:var(--patina-deep); background:var(--patina-wash);
+    border:1px solid #B9CEC7; border-radius:999px; padding:.1em .55em; margin:.15em .1em 0 .35em;
+    white-space:nowrap; cursor:pointer; transition:.15s; vertical-align:.06em}
+  .src-chip:hover{background:var(--patina); color:#fff; text-decoration:none; border-color:var(--patina)}
+  li.flash, p.flash{animation:flash 1.8s ease}
+  @keyframes flash{0%,18%{background:var(--patina-wash)}100%{background:transparent}}
+
+  /* ---------- browse ---------- */
+  .browse{max-width:1240px; margin:0 auto; padding:2rem 1.4rem 5rem}
+  .b-hero{margin:1rem 0 1.6rem}
+  .b-eyebrow{font-family:var(--font-mono); font-size:.7rem; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--patina-deep)}
+  .b-hero h2{font-family:var(--font-display); font-weight:800; text-transform:uppercase;
+    letter-spacing:-.01em; font-size:clamp(1.6rem,4vw,2.4rem); margin:.3rem 0 .2rem}
+  .b-hero p{margin:.2rem 0 0; color:var(--ink-soft); max-width:64ch; font-size:1.02rem}
+
+  .controls{display:grid; grid-template-columns:1fr; gap:1rem; margin:1.4rem 0 1.2rem;
+    position:sticky; top:57px; z-index:20; background:linear-gradient(var(--paper) 78%, rgba(230,227,217,0));
+    padding-bottom:.8rem}
+  .search{display:flex; align-items:center; gap:.6rem; background:var(--panel-2);
+    border:1px solid var(--line); border-radius:10px; padding:.65rem .9rem; box-shadow:var(--shadow)}
+  .search svg{flex:0 0 auto; stroke:var(--ink-faint)}
+  .search input{flex:1; border:0; background:transparent; font-family:var(--font-body);
+    font-size:1.05rem; color:var(--ink); outline:none}
+  .search kbd{font-family:var(--font-mono); font-size:.68rem; color:var(--ink-faint);
+    border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:.05em .4em}
+  .facets{display:flex; flex-wrap:wrap; gap:.5rem 1.4rem; align-items:center}
+  .facet-group{display:flex; flex-wrap:wrap; gap:.35rem; align-items:center}
+  .facet-label{font-family:var(--font-mono); font-size:.64rem; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-faint); margin-right:.15rem}
+  .chip{font-family:var(--font-mono); font-size:.7rem; letter-spacing:.02em;
+    border:1px solid var(--line); background:var(--panel); color:var(--ink-soft);
+    padding:.28rem .6rem; border-radius:999px; cursor:pointer; transition:.14s; white-space:nowrap}
+  .chip:hover{border-color:var(--patina); color:var(--ink)}
+  .chip[aria-pressed="true"]{background:var(--ink); color:var(--panel-2); border-color:var(--ink)}
+  .chip.lens-chip[aria-pressed="true"]{background:var(--patina); border-color:var(--patina); color:#fff}
+  .count{font-family:var(--font-mono); font-size:.72rem; color:var(--ink-faint); margin-left:auto}
+  .count b{color:var(--ink)}
+  .clear{font-family:var(--font-mono); font-size:.68rem; color:var(--copper);
+    background:none; border:0; cursor:pointer; text-transform:uppercase; letter-spacing:.05em}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(316px,1fr)); gap:1rem}
+  .card{position:relative; text-align:left; background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; padding:1.1rem 1.15rem 1.2rem; cursor:pointer; box-shadow:var(--shadow);
+    transition:transform .16s ease, border-color .16s ease; display:flex; flex-direction:column; gap:.55rem;
+    font-family:inherit; color:inherit; animation:cardin .4s ease both}
+  @keyframes cardin{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .card:hover{transform:translateY(-3px); border-color:var(--patina)}
+  .card:hover .card-title{color:var(--patina-deep)}
+  .card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:.6rem}
+  .card-eyebrow{font-family:var(--font-mono); font-size:.6rem; letter-spacing:.07em;
+    text-transform:uppercase; color:var(--ink-faint); line-height:1.3}
+  .card-title{font-family:var(--font-body); font-weight:600; font-size:1.18rem; line-height:1.22;
+    margin:0; transition:color .16s}
+  .card-by{font-family:var(--font-mono); font-size:.74rem; color:var(--ink-soft)}
+  .card-hook{font-style:italic; color:var(--ink-soft); font-size:.96rem; line-height:1.45; margin:0}
+  .card-tags{display:flex; flex-wrap:wrap; gap:.3rem; margin-top:auto; padding-top:.3rem}
+  .rtag{font-family:var(--font-mono); font-size:.6rem; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--ink-soft); border:1px solid var(--line-soft); border-radius:4px; padding:.08em .4em}
+  .rtag.contested{color:var(--copper); border-color:#D9BBA6}
+  .rtag.canonical{color:var(--patina-deep); border-color:#B9CEC7}
+
+  /* lens gauge — the signature element */
+  .lens{display:inline-flex; flex:0 0 auto; border:1px solid var(--line); border-radius:5px;
+    overflow:hidden; font-family:var(--font-mono); font-size:.6rem; font-weight:700; line-height:1}
+  .lens i{display:grid; place-items:center; width:18px; height:18px; font-style:normal;
+    color:var(--ink-faint); background:var(--panel-2); border-right:1px solid var(--line)}
+  .lens i:last-child{border-right:0}
+  .lens i.on{background:var(--patina); color:#fff}
+  .lens.big i{width:26px; height:26px; font-size:.72rem}
+
+  .empty{grid-column:1/-1; text-align:center; padding:4rem 1rem; color:var(--ink-faint);
+    font-family:var(--font-mono); font-size:.85rem}
+
+  /* ---------- detail drawer ---------- */
+  .scrim{position:fixed; inset:0; background:rgba(20,22,26,.42); opacity:0; visibility:hidden;
+    transition:.2s; z-index:50}
+  .scrim.open{opacity:1; visibility:visible}
+  .drawer{position:fixed; top:0; right:0; height:100%; width:min(580px,94vw); background:var(--panel-2);
+    border-left:1px solid var(--line); z-index:60; transform:translateX(100%); transition:transform .26s cubic-bezier(.3,.8,.3,1);
+    display:flex; flex-direction:column; box-shadow:-30px 0 60px -40px rgba(0,0,0,.6)}
+  .drawer.open{transform:none}
+  .d-bar{position:sticky; top:0; display:flex; align-items:center; gap:.8rem; padding:.8rem 1.3rem;
+    border-bottom:1px solid var(--line); background:var(--panel-2)}
+  .d-id{font-family:var(--font-mono); font-size:.72rem; color:var(--copper); letter-spacing:.04em}
+  .d-close{margin-left:auto; border:1px solid var(--line); background:var(--panel); border-radius:8px;
+    width:34px; height:34px; cursor:pointer; font-size:1rem; color:var(--ink-soft); display:grid; place-items:center}
+  .d-close:hover{border-color:var(--patina); color:var(--ink)}
+  .d-body{overflow:auto; padding:1.4rem 1.6rem 3rem}
+  .d-eyebrow{font-family:var(--font-mono); font-size:.66rem; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ink-faint)}
+  .d-title{font-family:var(--font-body); font-weight:600; font-size:1.6rem; line-height:1.18; margin:.4rem 0 .2rem}
+  .d-by{font-family:var(--font-mono); font-size:.8rem; color:var(--ink-soft); margin-bottom:.9rem}
+  .d-meta-row{display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; margin:.6rem 0 1.2rem}
+  .d-summary p{margin:0 0 1rem; font-size:1.06rem; line-height:1.62}
+  .d-section{margin-top:1.6rem; border-top:1px solid var(--line); padding-top:1.1rem}
+  .d-section h4{font-family:var(--font-mono); font-size:.68rem; letter-spacing:.09em; text-transform:uppercase;
+    color:var(--ink-faint); margin:0 0 .6rem}
+  .kc{display:flex; flex-wrap:wrap; gap:.4rem}
+  .kc span{font-size:.82rem; background:var(--patina-wash); color:var(--patina-deep); border:1px solid #BcD;
+    border:1px solid #BACFC8; border-radius:6px; padding:.18em .55em}
+  .note{font-style:italic; color:var(--ink-soft); line-height:1.55}
+  .d-list{margin:0; padding-left:1.1rem}
+  .d-list li{margin:.35rem 0}
+  .src-link{font-family:var(--font-mono); font-size:.78rem; word-break:break-word}
+  .src-link .desc{color:var(--ink-faint)}
+  .goto{display:inline-flex; align-items:center; gap:.4rem; margin-top:.4rem; font-family:var(--font-mono);
+    font-size:.74rem; letter-spacing:.03em; color:var(--patina-deep); background:var(--patina-wash);
+    border:1px solid #B9CEC7; border-radius:999px; padding:.35em .8em; cursor:pointer}
+  .goto:hover{background:var(--patina); color:#fff}
+  .conf{font-family:var(--font-mono); font-size:.66rem; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--ink-faint)}
+  .conf b{color:var(--patina-deep)}
+
+  @media (max-width:640px){
+    body{font-size:17px}
+    .brand span{display:none}
+    .controls{top:54px}
+    .grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important; scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 26 18" aria-hidden="true">
+        <circle cx="3" cy="9" r="2.4"/>
+        <line x1="5" y1="9" x2="25" y2="2"/><line x1="5" y1="9" x2="25" y2="6"/>
+        <line x1="5" y1="9" x2="25" y2="9"/><line x1="5" y1="9" x2="25" y2="12"/>
+        <line x1="5" y1="9" x2="25" y2="16"/>
+      </svg>
+      <div style="min-width:0">
+        <b>Second-Order Effects</b><br>
+        <span>AI &amp; Automation in Historical Perspective</span>
+      </div>
+    </div>
+    <nav class="nav" aria-label="View">
+      <button id="nav-syllabus" aria-pressed="true">Syllabus</button>
+      <button id="nav-browse" aria-pressed="false">Source Atlas</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="view-syllabus" class="view active">
+    <article class="doc" id="syllabus"></article>
+  </section>
+
+  <section id="view-browse" class="view">
+    <div class="browse">
+      <div class="b-hero">
+        <div class="b-eyebrow">The lens · narrow innovation → wide second-order effects</div>
+        <h2>Source Atlas</h2>
+        <p>Seventy-five annotated works, each researched and summarized for the material &amp; geopolitical reading of technological change. Filter, or search by title, author, or concept.</p>
+      </div>
+      <div class="controls">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+          <input id="q" type="search" placeholder="Search titles, authors, concepts…  (e.g. coal, lock-in, jagged frontier)" autocomplete="off" spellcheck="false" aria-label="Search sources">
+          <kbd>/</kbd>
+        </div>
+        <div class="facets" id="facets"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Source detail" tabindex="-1">
+  <div class="d-bar">
+    <span class="d-id" id="d-id"></span>
+    <span class="lens big" id="d-lens"></span>
+    <button class="d-close" id="d-close" aria-label="Close">✕</button>
+  </div>
+  <div class="d-body" id="d-body"></div>
+</aside>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const LENS = {material:[1,0], geopolitical:[0,1], both:[1,1], "neither/other":[0,0]};
+  const ROMAN = ["I","II","III","IV","V","VI","VII"];
+
+  // precompute search haystacks + part group
+  DATA.forEach(d=>{
+    d._part = ((d.syllabus_part||"").match(/^[IVX]+/)||[""])[0];
+    d._title = (d.title||"").toLowerCase();
+    const hay = [d.title, d.authors, (d.key_concepts||[]).join(" "),
+              d.relevance_hook, (d.tags||[]).join(" "), d.syllabus_part, d.venue, d.type]
+              .join(" ").toLowerCase();
+    d._words = [...new Set(hay.split(/[^a-z0-9]+/).filter(w=>w.length>=2))];
+  });
+
+  /* ---------- syllabus ---------- */
+  $("#syllabus").innerHTML = SYLLABUS_HTML;
+
+  /* ---------- view switching ---------- */
+  function setView(v){
+    const syll = v==="syllabus";
+    $("#view-syllabus").classList.toggle("active", syll);
+    $("#view-browse").classList.toggle("active", !syll);
+    $("#nav-syllabus").setAttribute("aria-pressed", syll);
+    $("#nav-browse").setAttribute("aria-pressed", !syll);
+    if(!syll) setTimeout(()=>$("#q").focus(), 60);
+    window.scrollTo({top:0});
+  }
+  $("#nav-syllabus").onclick = ()=>setView("syllabus");
+  $("#nav-browse").onclick = ()=>setView("browse");
+
+  /* ---------- lens gauge ---------- */
+  function lensHTML(lens){
+    const [m,g] = LENS[lens]||[0,0];
+    return `<span class="lens" title="Lens: ${lens}"><i class="${m?'on':''}">M</i><i class="${g?'on':''}">G</i></span>`;
+  }
+
+  /* ---------- filters ---------- */
+  const state = {q:"", lens:new Set(), tags:new Set(), part:new Set()};
+  const allTags = [...new Set(DATA.flatMap(d=>d.tags||[]))]
+      .sort((a,b)=> DATA.filter(d=>(d.tags||[]).includes(b)).length - DATA.filter(d=>(d.tags||[]).includes(a)).length);
+  const allParts = [...new Set(DATA.map(d=>d._part))].sort((a,b)=>ROMAN.indexOf(a)-ROMAN.indexOf(b));
+
+  function chip(label, on, cls){return `<button class="chip ${cls||''}" data-v="${label}" aria-pressed="${on}">${label}</button>`;}
+  function buildFacets(){
+    const f = $("#facets");
+    f.innerHTML =
+      `<div class="facet-group"><span class="facet-label">Lens</span>`+
+        ["material","geopolitical","both"].map(l=>chip(l,state.lens.has(l),"lens-chip")).join("")+`</div>`+
+      `<div class="facet-group"><span class="facet-label">Rigor</span>`+
+        allTags.map(t=>chip(t,state.tags.has(t))).join("")+`</div>`+
+      `<div class="facet-group"><span class="facet-label">Part</span>`+
+        allParts.map(p=>chip(p,state.part.has(p))).join("")+`</div>`+
+      `<button class="clear" id="clear">reset</button>`+
+      `<span class="count" id="count"></span>`;
+    f.querySelectorAll(".chip").forEach(btn=>{
+      btn.onclick=()=>{
+        const v=btn.dataset.v;
+        const set = btn.classList.contains("lens-chip")?state.lens : allTags.includes(v)?state.tags : state.part;
+        set.has(v)?set.delete(v):set.add(v);
+        btn.setAttribute("aria-pressed", set.has(v));
+        render();
+      };
+    });
+    $("#clear").onclick=()=>{state.lens.clear();state.tags.clear();state.part.clear();state.q="";$("#q").value="";buildFacets();render();};
+  }
+
+  /* ---------- fuzzy search (per-word, typo-tolerant) ---------- */
+  function edit(a,b,max){            // bounded Levenshtein
+    if(Math.abs(a.length-b.length)>max) return max+1;
+    let prev=Array.from({length:b.length+1},(_,i)=>i);
+    for(let i=1;i<=a.length;i++){
+      const cur=[i]; let best=i;
+      for(let j=1;j<=b.length;j++){
+        const c=a[i-1]===b[j-1]?0:1;
+        cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+c);
+        if(cur[j]<best) best=cur[j];
+      }
+      if(best>max) return max+1;
+      prev=cur;
+    }
+    return prev[b.length];
+  }
+  function wordScore(tok, w){
+    if(w===tok) return 100;
+    if(w.startsWith(tok)) return 72;
+    if(w.includes(tok)) return 50;
+    if(tok.length>=5){                                   // looser matching only for longer tokens
+      let qi=0; for(let i=0;i<w.length && qi<tok.length;i++) if(w[i]===tok[qi]) qi++;
+      if(qi===tok.length) return 32;                     // in-word subsequence
+      const m=tok.length<=6?1:2; if(edit(tok,w,m)<=m) return 24; // typo tolerance
+    }
+    return -1;
+  }
+  function scoreItem(d, q){
+    const toks=q.split(/[^a-z0-9]+/).filter(t=>t.length>=2);
+    if(!toks.length) return 0;
+    let total=0;
+    for(const tok of toks){
+      let best=-1;
+      for(const w of d._words){ const s=wordScore(tok,w); if(s>best){best=s; if(best===100)break;} }
+      if(best<0) return -1;                              // token matched nothing → drop item
+      total += best + (d._title.includes(tok)?15:0);
+    }
+    if(d._title.includes(q)) total += 40;
+    return total;
+  }
+
+  /* ---------- render grid ---------- */
+  function render(){
+    let items = DATA.filter(d=>{
+      if(state.lens.size){
+        const [m,g]=LENS[d.lens]||[0,0];
+        const ok=[...state.lens].some(l=> l==="material"?m&&!g : l==="geopolitical"?g&&!m : m&&g);
+        if(!ok) return false;
+      }
+      if(state.tags.size && ![...state.tags].every(t=>(d.tags||[]).includes(t))) return false;
+      if(state.part.size && !state.part.has(d._part)) return false;
+      return true;
+    });
+    const q=state.q.trim().toLowerCase();
+    if(q){
+      items = items.map(d=>[scoreItem(d,q),d]).filter(x=>x[0]>=0)
+                   .sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+    } else {
+      items.sort((a,b)=>(a.id||0)-(b.id||0));
+    }
+    const grid=$("#grid");
+    if(!items.length){ grid.innerHTML=`<div class="empty">No sources match. <button class="clear" onclick="document.getElementById('clear').click()">reset filters</button></div>`; }
+    else grid.innerHTML = items.map((d,i)=>cardHTML(d,i)).join("");
+    const c=$("#count"); if(c) c.innerHTML=`<b>${items.length}</b> / ${DATA.length}`;
+  }
+  function cardHTML(d,i){
+    const ey = `${d._part} · ${(d.syllabus_part||"").replace(/^[IVX]+(\.[0-9A-Za-z]+)?\s*[—–-]\s*/,"").split("(")[0].trim()}`;
+    const tags=(d.tags||[]).map(t=>`<span class="rtag ${t}">${t}</span>`).join("");
+    return `<button class="card" data-slug="${d.slug}" style="animation-delay:${Math.min(i,16)*22}ms">
+      <div class="card-top">
+        <div class="card-eyebrow">${esc(ey)}</div>${lensHTML(d.lens)}
+      </div>
+      <h3 class="card-title">${esc(d.title)}</h3>
+      <div class="card-by">${esc(d.authors)} · ${d.year||""}</div>
+      <p class="card-hook">${esc(d.relevance_hook)}</p>
+      <div class="card-tags">${tags}</div>
+    </button>`;
+  }
+
+  /* ---------- detail drawer ---------- */
+  let lastFocus=null;
+  function openDetail(slug){
+    const d=DATA.find(x=>x.slug===slug); if(!d) return;
+    lastFocus=document.activeElement;
+    $("#d-id").textContent = `№ ${String(d.id).padStart(2,"0")} / ${DATA.length}`;
+    $("#d-lens").innerHTML = `<i class="${(LENS[d.lens]||[])[0]?'on':''}">M</i><i class="${(LENS[d.lens]||[])[1]?'on':''}">G</i>`;
+    $("#d-lens").title = "Lens: "+d.lens;
+    const aw=(d.additional_works||[]).map(w=>`<li>${esc(w.title)}${w.year?` <span class="src-link desc">(${w.year}${w.venue?", "+esc(w.venue):""})</span>`:""}</li>`).join("");
+    const rd=(d.related_debate||[]).map(x=>`<li class="note">${esc(x)}</li>`).join("");
+    const sc=(d.sources_consulted||[]).map(s=>srcLink(s)).join("");
+    const kc=(d.key_concepts||[]).map(k=>`<span>${esc(k)}</span>`).join("");
+    $("#d-body").innerHTML =
+      `<div class="d-eyebrow">${esc(d.syllabus_part)}</div>
+       <h2 class="d-title">${esc(d.title)}</h2>
+       <div class="d-by">${esc(d.authors)} · ${d.year||""}${d.venue?" · "+esc(d.venue):""}${d.type?" · "+esc(d.type):""}</div>
+       <div class="d-meta-row">
+         ${(d.tags||[]).map(t=>`<span class="rtag ${t}">${t}</span>`).join("")}
+         ${d.confidence?`<span class="conf">confidence <b>${esc(d.confidence)}</b></span>`:""}
+       </div>
+       <div class="d-summary">${d.summary_html}</div>
+       ${kc?`<div class="d-section"><h4>Key concepts</h4><div class="kc">${kc}</div></div>`:""}
+       ${d.syllabus_note?`<div class="d-section"><h4>Curator's note (syllabus)</h4><p class="note">${esc(d.syllabus_note)}</p></div>`:""}
+       ${aw?`<div class="d-section"><h4>Folded-in works</h4><ul class="d-list">${aw}</ul></div>`:""}
+       ${rd?`<div class="d-section"><h4>Critics &amp; live debate</h4><ul class="d-list">${rd}</ul></div>`:""}
+       ${sc?`<div class="d-section"><h4>Sources consulted</h4><ul class="d-list">${sc}</ul></div>`:""}
+       <div class="d-section"><button class="goto" data-goto="${d.slug}">↳ Show in the syllabus</button></div>`;
+    $("#scrim").classList.add("open");
+    $("#drawer").classList.add("open");
+    $("#d-body").scrollTop=0;
+    $("#d-close").focus();
+  }
+  function closeDetail(){
+    $("#scrim").classList.remove("open");
+    $("#drawer").classList.remove("open");
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function srcLink(s){
+    const m=String(s).match(/(https?:\/\/[^\s)]+)(.*)$/);
+    if(m) return `<li><a class="src-link" href="${m[1]}" target="_blank" rel="noopener">${m[1]}</a><span class="src-link desc">${esc(m[2])}</span></li>`;
+    return `<li class="src-link desc">${esc(s)}</li>`;
+  }
+
+  /* ---------- navigate to syllabus position ---------- */
+  function gotoSyllabus(slug){
+    closeDetail(); setView("syllabus");
+    const el=document.getElementById("src-"+slug);
+    if(el){ const blk=el.closest("li,p")||el; setTimeout(()=>{ blk.scrollIntoView({block:"center"}); blk.classList.remove("flash"); void blk.offsetWidth; blk.classList.add("flash"); }, 80); }
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", e=>{
+    const chip=e.target.closest(".src-chip"); if(chip){e.preventDefault(); openDetail(chip.dataset.slug); return;}
+    const card=e.target.closest(".card[data-slug]"); if(card){ openDetail(card.dataset.slug); return;}
+    const goto=e.target.closest("[data-goto]"); if(goto){ gotoSyllabus(goto.dataset.goto); return;}
+    if(e.target===$("#scrim")) closeDetail();
+  });
+  $("#d-close").onclick=closeDetail;
+  $("#q").addEventListener("input", e=>{state.q=e.target.value; render();});
+  document.addEventListener("keydown", e=>{
+    if(e.key==="Escape") closeDetail();
+    if(e.key==="/" && document.activeElement.tagName!=="INPUT"){ e.preventDefault(); setView("browse"); $("#q").focus(); }
+  });
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+  buildFacets(); render();
+})();
+</script>
+</body>
+</html>
