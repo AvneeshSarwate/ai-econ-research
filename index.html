@@ -80,6 +80,11 @@
   .doc-h3{font-family:var(--font-display); font-weight:700; font-size:1.12rem;
     letter-spacing:.01em; margin:2rem 0 .4rem; color:var(--patina-deep)}
   .doc-p{margin:1rem 0}
+  .brief{margin:1.4rem 0 .6rem; background:var(--panel-2); border:1px solid var(--line); border-left:3px solid var(--copper);
+    border-radius:10px; padding:1rem 1.2rem; box-shadow:var(--shadow)}
+  .brief-label{font-family:var(--font-mono); font-size:.64rem; letter-spacing:.08em; text-transform:uppercase; color:var(--copper); margin-bottom:.5rem}
+  .brief blockquote{margin:0; font-style:italic; color:var(--ink-soft); font-size:1.02rem; line-height:1.55}
+  .brief blockquote p{margin:.5rem 0}
   .doc-coda{font-style:italic; color:var(--ink-soft); border-left:3px solid var(--copper);
     padding-left:1.1rem; margin-top:2rem}
   .rule{border:0; border-top:1px solid var(--line); margin:2.4rem 0}
@@ -299,6 +304,9 @@
 
   /* ---------- syllabus ---------- */
   $("#syllabus").innerHTML = SYLLABUS_HTML;
+  const BRIEF = `<aside class="brief"><div class="brief-label">The brief · the prompt this reading guide answers</div><blockquote><p>I want to get a summary of the thinking around AI and automation, and especially analysis comparing current developments vs periods of automation in history. I want a mix of analysis across disciplines, and would prefer more rigorous academic analyses vs more think-piece or white-paper style analyses as are in vogue in current AI safety discourse. However, if any of these are particularly influential or rigorous, use them.</p><p>Give me a thorough breakdown — it should be a kind of combination between a survey article and a syllabus for further investigation. I am particularly interested in material analysis and geopolitical implications — e.g. analyses that really engage with the mechanics of how particular technologies had more wide-ranging second-order effects compared to their relatively limited specific innovations.</p></blockquote></aside>`;
+  (function(){ const h=document.querySelector('#syllabus .doc-hero');
+    if(h) h.insertAdjacentHTML('afterend', BRIEF); else $("#syllabus").insertAdjacentHTML('afterbegin', BRIEF); })();
 
   /* ---------- view switching ---------- */
   function setView(v){
