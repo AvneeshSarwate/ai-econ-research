@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Curriculum to Source-Linked Reading Guide — Method &amp; Dynamic Workflows</title>
+<style>
+  :root{
+    --ink:#16191E; --ink-soft:#4A4E57; --ink-faint:#7C7E82;
+    --paper:#E6E3D9; --panel:#EFEDE5; --panel-2:#F4F2EC;
+    --line:#CBC7BA; --line-soft:#D8D4C8;
+    --patina:#266A5E; --patina-deep:#1B4A42; --patina-wash:#D9E4DF;
+    --copper:#9C5A33; --copper-wash:#F1E4DA;
+    --shadow:0 1px 0 rgba(22,25,30,.04), 0 18px 40px -28px rgba(22,25,30,.45);
+    --font-display:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",sans-serif;
+    --font-body:"Iowan Old Style","Charter","Palatino","Palatino Linotype",Georgia,serif;
+    --font-mono:"SF Mono",ui-monospace,"Menlo","Cascadia Code",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--font-body);
+    font-size:18px; line-height:1.62; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
+  a{color:var(--patina)} a:hover{text-decoration:underline}
+  ::selection{background:var(--patina); color:var(--panel-2)}
+  :focus-visible{outline:2px solid var(--patina); outline-offset:2px}
+
+  .top{position:sticky; top:0; z-index:10; background:rgba(230,227,217,.86); backdrop-filter:saturate(1.2) blur(8px); border-bottom:1px solid var(--line)}
+  .top-in{max-width:1080px; margin:0 auto; padding:.7rem 1.4rem; display:flex; align-items:center; gap:.8rem}
+  .mark{width:26px; height:18px; flex:0 0 auto}
+  .mark line{stroke:var(--patina); stroke-width:1.3} .mark circle{fill:var(--copper)}
+  .top b{font-family:var(--font-display); font-weight:800; font-size:.8rem; letter-spacing:.12em; text-transform:uppercase}
+  .top .links{margin-left:auto; display:flex; gap:.9rem; font-family:var(--font-mono); font-size:.72rem; letter-spacing:.03em}
+
+  .wrap{max-width:74ch; margin:0 auto; padding:2.5rem 1.4rem 6rem}
+  .wide{max-width:1080px}
+
+  .hero{margin:1.5rem 0 1rem; padding-bottom:1.8rem; border-bottom:2px solid var(--ink)}
+  .cascade{display:flex; flex-direction:column; gap:5px; margin-bottom:1.6rem; width:150px}
+  .cascade span{height:2px; background:var(--patina); border-radius:2px; width:calc(8px + var(--i)*22px); opacity:calc(.35 + var(--i)*.1);
+    transform-origin:left; animation:grow .7s cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(var(--i)*55ms)}
+  .cascade span:first-child{background:var(--copper)}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .eyebrow{font-family:var(--font-mono); font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--patina-deep)}
+  h1{font-family:var(--font-display); font-weight:800; letter-spacing:-.01em; font-size:clamp(2rem,5vw,3rem); line-height:1.05; margin:.5rem 0 0}
+  .lede{font-style:italic; color:var(--ink-soft); font-size:1.18rem; margin:1rem 0 0; max-width:60ch}
+
+  h2{font-family:var(--font-display); font-weight:800; text-transform:uppercase; letter-spacing:.02em; font-size:1.5rem;
+    line-height:1.12; margin:3.4rem 0 .4rem; padding-top:1.4rem; border-top:1px solid var(--line)}
+  h3{font-family:var(--font-display); font-weight:700; font-size:1.1rem; margin:2rem 0 .3rem; color:var(--patina-deep)}
+  p{margin:1rem 0}
+  strong{font-weight:700}
+  .small{font-size:.95rem; color:var(--ink-soft)}
+
+  /* pipeline diagram */
+  .pipe{margin:2rem auto; display:flex; flex-wrap:wrap; align-items:stretch; gap:.5rem; justify-content:center}
+  .pstep{flex:1 1 130px; min-width:130px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:.7rem .8rem; box-shadow:var(--shadow); position:relative}
+  .pstep .n{font-family:var(--font-mono); font-size:.6rem; color:var(--copper); letter-spacing:.06em}
+  .pstep .t{font-family:var(--font-display); font-weight:700; font-size:.82rem; text-transform:uppercase; letter-spacing:.02em; margin:.2rem 0 .15rem; line-height:1.15}
+  .pstep .f{font-family:var(--font-mono); font-size:.6rem; color:var(--ink-faint); word-break:break-all}
+  .pstep.wf{border-color:var(--patina); background:var(--patina-wash)}
+  .parrow{display:flex; align-items:center; color:var(--ink-faint); font-size:1rem}
+  @media(max-width:720px){ .parrow{transform:rotate(90deg)} .pstep{flex-basis:100%} }
+
+  /* stage cards */
+  .stage{display:grid; grid-template-columns:auto 1fr; gap:1rem 1.3rem; margin:1.8rem 0; align-items:start}
+  .stage .num{font-family:var(--font-mono); font-weight:700; font-size:1.4rem; color:var(--copper);
+    border:1px solid var(--line); border-radius:10px; width:3rem; height:3rem; display:grid; place-items:center; background:var(--panel)}
+  .stage h3{margin:.2rem 0 .3rem}
+  .stage .out{font-family:var(--font-mono); font-size:.72rem; color:var(--ink-faint); margin-top:.5rem}
+  .stage .out b{color:var(--patina-deep)}
+  .chk{display:inline-block; font-family:var(--font-mono); font-size:.6rem; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--copper); background:var(--copper-wash); border:1px solid #D8B8A4; border-radius:999px; padding:.1em .55em; margin-left:.4rem; vertical-align:.1em}
+
+  pre{background:var(--ink); color:#E9E6DC; font-family:var(--font-mono); font-size:.76rem; line-height:1.55;
+    padding:1rem 1.1rem; border-radius:10px; overflow:auto; margin:1rem 0}
+  pre .c{color:#8FB7AC} pre .k{color:#E0A06A} pre .s{color:#C9D6A6}
+  code{font-family:var(--font-mono); font-size:.86em; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:.05em .35em}
+  pre code{background:none; border:0; padding:0; font-size:1em}
+
+  ul.clean{list-style:none; padding-left:0}
+  ul.clean li{position:relative; padding-left:1.4rem; margin:.7rem 0}
+  ul.clean li::before{content:""; position:absolute; left:.2rem; top:.62em; width:6px; height:6px; background:var(--patina); border-radius:50%}
+
+  .twocol{display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.2rem 0}
+  @media(max-width:680px){ .twocol{grid-template-columns:1fr} }
+  .pattern{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1.1rem 1.2rem; box-shadow:var(--shadow)}
+  .pattern h4{font-family:var(--font-display); font-weight:800; text-transform:uppercase; letter-spacing:.02em; font-size:.95rem; margin:0 0 .2rem}
+  .pattern .tag{font-family:var(--font-mono); font-size:.62rem; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.05em}
+
+  .gotcha{border-left:3px solid var(--copper); padding:.2rem 0 .2rem 1.1rem; margin:1.2rem 0}
+  .gotcha h4{font-family:var(--font-display); font-weight:700; font-size:1rem; margin:.2rem 0 .2rem}
+  .gotcha p{margin:.3rem 0}
+
+  .recipe{background:var(--ink); color:#ECE8DD; border-radius:12px; padding:1.4rem 1.5rem; margin:2rem 0}
+  .recipe h3{color:#E0A06A; margin-top:0}
+  .recipe ol{margin:.4rem 0 0; padding-left:1.2rem}
+  .recipe li{margin:.4rem 0; font-family:var(--font-mono); font-size:.82rem; line-height:1.5}
+
+  .coda{font-style:italic; color:var(--ink-soft); border-left:3px solid var(--copper); padding-left:1.1rem; margin-top:2.5rem}
+  footer{max-width:74ch; margin:0 auto; padding:0 1.4rem 4rem; font-family:var(--font-mono); font-size:.72rem; color:var(--ink-faint)}
+  footer a{color:var(--patina-deep)}
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="mark" viewBox="0 0 26 18" aria-hidden="true">
+    <circle cx="3" cy="9" r="2.4"/>
+    <line x1="5" y1="9" x2="25" y2="2"/><line x1="5" y1="9" x2="25" y2="6"/>
+    <line x1="5" y1="9" x2="25" y2="9"/><line x1="5" y1="9" x2="25" y2="12"/><line x1="5" y1="9" x2="25" y2="16"/>
+  </svg>
+  <b>Method</b>
+  <span class="links">
+    <a href="index.html">Atlas I →</a>
+    <a href="index2.html">Atlas II →</a>
+  </span>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="cascade" aria-hidden="true">
+      <span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span><span style="--i:3"></span><span style="--i:4"></span><span style="--i:5"></span><span style="--i:6"></span>
+    </div>
+    <div class="eyebrow">Method · a repeatable pipeline</div>
+    <h1>From Curriculum to a Source-Linked Reading Guide</h1>
+    <p class="lede">How an annotated syllabus becomes a navigable, searchable atlas — one researched summary per source — using a fan-out of dynamic-workflow subagents, with the human kept in the loop at every gate.</p>
+  </div>
+
+  <p>The input is an ordinary annotated syllabus: prose, headings, and bulleted sources with rigor tags. The output is a single self-contained web page where every work the syllabus names is a clickable link to a freshly-researched ~200-word summary, and where all the summaries are independently browsable, filterable, and fuzzy-searchable. Nothing is hand-summarized; the heavy reading is done by a fleet of subagents, orchestrated deterministically.</p>
+
+  <p>This document describes that pipeline as it was actually run — twice, producing <strong>Atlas&nbsp;I</strong> (75 sources, an AI-and-automation history syllabus) and <strong>Atlas&nbsp;II</strong> (47 sources, on knowledge work) — and explains where <strong>dynamic workflows</strong> do the work and why.</p>
+
+  <!-- pipeline diagram -->
+  <div class="pipe wide">
+    <div class="pstep"><div class="n">IN</div><div class="t">Syllabus</div><div class="f">syllabus.md</div></div>
+    <div class="parrow">→</div>
+    <div class="pstep"><div class="n">01</div><div class="t">Source list</div><div class="f">sources.json</div></div>
+    <div class="parrow">→</div>
+    <div class="pstep"><div class="n">02</div><div class="t">Preamble</div><div class="f">preamble.md</div></div>
+    <div class="parrow">→</div>
+    <div class="pstep wf"><div class="n">03 · workflow</div><div class="t">Fan-out</div><div class="f">summaries/*.md</div></div>
+    <div class="parrow">→</div>
+    <div class="pstep"><div class="n">04</div><div class="t">Build</div><div class="f">data.js</div></div>
+    <div class="parrow">→</div>
+    <div class="pstep"><div class="n">05</div><div class="t">Interface</div><div class="f">index.html</div></div>
+  </div>
+  <p class="small" style="text-align:center">The one green box is the only stage that spends real tokens at scale; everything around it is cheap parsing and rendering. The human reviews after 01 and 02, and monitors 03 batch-by-batch.</p>
+
+  <h2>The five stages</h2>
+
+  <div class="stage">
+    <div class="num">1</div>
+    <div>
+      <h3>Extract the source list <span class="chk">human gate</span></h3>
+      <p>Read the syllabus and enumerate every cited work into a structured <code>sources.json</code> — one entry per distinct work, each with <code>slug</code>, title, authors, year, venue, type, the syllabus part it sits in, rigor tags, and the curator's one-line annotation (<code>syllabus_note</code>).</p>
+      <p>The only judgment here is <strong>granularity</strong>: group an author's companion works into one entry, but split distinct works merely co-listed by theme. Secondary critics are folded into a <code>related_debate</code> field rather than given their own agent. This file is reviewed and edited by hand before anything runs.</p>
+      <div class="out">OUTPUT → <b>sources.json</b> (the spine the whole pipeline keys off)</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="num">2</div>
+    <div>
+      <h3>Write the subagent preamble <span class="chk">human gate</span></h3>
+      <p>A single prompt template that every subagent receives. It encodes the <strong>research question as a lens</strong> (e.g., "how does a narrow innovation produce wide second-order effects?"), instructs the agent to research the <em>actual</em> work rather than paraphrase the annotation, and pins the output contract: a ~200-word summary plus structured frontmatter (key concepts, a one-line relevance hook, a classification facet, confidence, sources consulted).</p>
+      <div class="out">OUTPUT → <b>preamble.md</b> (reviewed before the fan-out)</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="num">3</div>
+    <div>
+      <h3>Fan out the dynamic workflow <span class="chk">the engine</span></h3>
+      <p>A workflow script spawns <strong>one subagent per source</strong>. Each agent reads the syllabus for context, researches its work on the web (a few searches, then reads one or two authoritative sources), and writes <code>summaries/&lt;slug&gt;.md</code> with the frontmatter-plus-body contract. Every agent returns a <strong>schema-validated status</strong> (slug, path, confidence) so the run is auditable.</p>
+      <p>It runs in <strong>batches of ten</strong>, by choice: the model's concurrency cap means ten is a natural wave, and pausing between batches lets the human check token spend before continuing. Failures surface per batch (which slugs returned nothing) and can be re-run in isolation.</p>
+      <div class="out">OUTPUT → <b>summaries/*.md</b> (75 then 47 files; 0 failures across both runs)</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="num">4</div>
+    <div>
+      <h3>Build the data file</h3>
+      <p>A Python script parses all the summary files (plus <code>sources.json</code> and the syllabus) into one <code>data.js</code> holding <code>const DATA</code>, <code>const SYLLABUS_HTML</code>, and <code>const META</code>. Two things happen here that matter:</p>
+      <ul class="clean">
+        <li><strong>Auto-linking.</strong> The syllabus is rendered to HTML, and every place a source is named — in bullets, the "if you read five things" list, even the reading-pathway chains — gets an inline chip linking to that source's summary, matched by author surname + year/title. Both runs reached <strong>100% link coverage</strong>.</li>
+        <li><strong>Quota discipline.</strong> The corpus is never read back into the model's context. Python does the parsing; only counts are surfaced. The data is loaded by the page via <code>&lt;script src&gt;</code>, not embedded in the model's working memory.</li>
+      </ul>
+      <div class="out">OUTPUT → <b>data.js</b> (~225–315 KB)</div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="num">5</div>
+    <div>
+      <h3>The interface</h3>
+      <p>A single self-contained <code>index.html</code> — no build step, no dependencies, openable from <code>file://</code> and droppable onto GitHub Pages. It loads <code>data.js</code> and offers two views: the <strong>syllabus as the landing page</strong> (the full document, now source-linked), and a <strong>card atlas</strong> with facet filters and typo-tolerant fuzzy search. Clicking any chip or card opens a detail drawer; "show in the syllabus" jumps back to the exact spot.</p>
+      <div class="out">OUTPUT → <b>index.html</b> (the deliverable)</div>
+    </div>
+  </div>
+
+  <h2>What a dynamic workflow does here</h2>
+  <p>A dynamic workflow is a plain script that <strong>orchestrates many subagents deterministically</strong> — loops, fan-out, batching, and conditionals live in code, while each agent does one bounded unit of judgment. That division is the whole point: the control flow is reliable and inspectable; only the irreducibly fuzzy work (read this source, summarize it) is delegated to a model.</p>
+  <p>The core primitives used:</p>
+  <ul class="clean">
+    <li><code>agent(prompt, {schema})</code> — spawn one subagent; with a schema, its output is validated at the tool layer and it retries on mismatch, so you get clean structured data back, not prose to parse.</li>
+    <li><code>parallel([...])</code> — run a batch of agents concurrently and collect all results (a barrier); failures resolve to <code>null</code> rather than crashing the run.</li>
+    <li><code>phase()</code> / <code>log()</code> — group and narrate progress so a long run is legible while it happens.</li>
+  </ul>
+  <p>A batch reduces to a few lines:</p>
+<pre><span class="c">// one source -> one schema-validated summary file</span>
+<span class="k">const</span> results = <span class="k">await</span> parallel(batch.map(s =&gt; () =&gt;
+  agent(promptFor(s), { label: s.slug, schema: STATUS_SCHEMA })
+))
+<span class="k">const</span> ok = results.filter(Boolean)   <span class="c">// nulls = failed agents, reported per batch</span>
+</pre>
+
+  <h3>Two fan-out patterns</h3>
+  <div class="twocol">
+    <div class="pattern">
+      <div class="tag">Atlas I</div>
+      <h4>Single-phase</h4>
+      <p class="small">Each agent researches the work and writes the summary in one pass, with the syllabus available as context throughout. Fast, and fine when you <em>want</em> the curriculum's framing to inform the summary.</p>
+    </div>
+    <div class="pattern">
+      <div class="tag">Atlas II · firewall</div>
+      <h4>Two-phase, clean-then-addendum</h4>
+      <p class="small">When the syllabus is heavily prescriptive about connections, its framing can contaminate a "neutral" summary. So Phase&nbsp;1 gives the agent only the work's bare identity, forbids opening the syllabus, and writes a clean summary <em>to disk</em>. Only then does Phase&nbsp;2 read the syllabus and <code>Edit</code>-append an addendum on how the source relates. Because the summary exists before the framing is ever seen, contamination is prevented structurally, not by request.</p>
+    </div>
+  </div>
+
+  <h2>Decisions &amp; gotchas worth keeping</h2>
+
+  <div class="gotcha">
+    <h4>Pass data <em>in the script</em>, not via runtime args</h4>
+    <p>An early run silently received an empty argument payload and launched zero agents. The fix: embed the source list directly in the workflow script (or generate the script from <code>sources.json</code>) and select the batch with a single index. Deterministic, inspectable, no delivery surprise.</p>
+  </div>
+
+  <div class="gotcha">
+    <h4>Protect the context window</h4>
+    <p>The summaries are the bulk of the tokens. They are written by subagents and parsed by Python; the orchestrator never reads them back. Verification is done with counts and one or two spot-checks — never by dumping the corpus.</p>
+  </div>
+
+  <div class="gotcha">
+    <h4>Per-word fuzzy search, not whole-string</h4>
+    <p>Subsequence-matching the query against one big concatenated field matches almost anything. Matching each query word against individual indexed words — with a bounded edit distance for typos — is what makes <code>contianer</code> find <em>The Box</em> and <code>jagged frontier</code> return exactly one result.</p>
+  </div>
+
+  <div class="gotcha">
+    <h4>Render the markdown the syllabus actually is</h4>
+    <p>One syllabus was hard-wrapped at ~95 columns. A naïve line-per-block renderer shredded its bullets; merging soft-wrapped continuation lines into logical blocks first fixed both the rendering and the source auto-linking in one move.</p>
+  </div>
+
+  <div class="gotcha">
+    <h4>Keep humans at the gates</h4>
+    <p>Two review points (the source list, the preamble) and a batch-by-batch spend check are where control actually lives. The expensive, irreversible-feeling step — the fan-out — is the one most tightly supervised.</p>
+  </div>
+
+  <div class="recipe">
+    <h3>The recipe, condensed</h3>
+    <ol>
+      <li>Parse syllabus → <b>sources.json</b> (decide grouping) — review.</li>
+      <li>Write <b>preamble.md</b> (the research-question lens + output contract) — review.</li>
+      <li>Generate a workflow script from sources.json; fan out one schema-bound agent per source, in batches of 10.</li>
+      <li>Python build → <b>data.js</b> (parse summaries, auto-link the syllabus, never read the corpus into context).</li>
+      <li>Ship one self-contained <b>index.html</b> (syllabus landing + searchable atlas) to GitHub Pages.</li>
+    </ol>
+  </div>
+
+  <p class="coda">The pattern generalizes past syllabi: any annotated list of things that each need independent research — a bibliography, a vendor shortlist, a portfolio of repositories — becomes a source-linked, searchable guide by the same five moves. The workflow is just the part that turns "one prompt, run 47 times" into something deterministic, auditable, and cheap to supervise.</p>
+</main>
+
+<footer>
+  Artifacts per atlas: <a href="index.html">index.html</a> / <a href="index2.html">index2.html</a> · data.js / data2.js · build_data.py / build_data2.py · sources.json / sources2.json · subagent_preamble.md · the workflow script · summaries/ &amp; summaries2/.
+  &nbsp;·&nbsp; Self-contained; served statically (e.g. GitHub Pages) by file path.
+</footer>
+</body>
+</html>
